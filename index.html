@@ -183,16 +183,34 @@ body.light::before{
   var $=function(id){return document.getElementById(id)};
   function setv(id,v){var e=$(id);if(e)e.textContent=v}
   function setbar(id,p){var e=$(id);if(e)e.style.width=Math.max(0,Math.min(100,p))+'%'}
+  function fmtUptime(s){
+    s=Math.floor(Number(s)||0);
+    var d=Math.floor(s/86400),h=Math.floor((s%86400)/3600),m=Math.floor((s%3600)/60);
+    return d? d+'天'+h+'时' : (h? h+'时'+m+'分' : m+'分');
+  }
+  function applyStat(d){
+    if(!d)return;
+    if(typeof d.cpu==='number'){setv('cpu',d.cpu+'%');setbar('cpubar',d.cpu)}
+    if(typeof d.mem==='number'){setv('mem',d.mem+'%');setbar('membar',d.mem)}
+    if(d.uptime!==undefined)setv('uptime',fmtUptime(d.uptime));
+    if(typeof d.visitors==='number')setv('visitors',d.visitors);
+    var l=(d.load&&typeof d.load==='object')?d.load.l1:(typeof d.load==='number'?d.load:null);
+    if(typeof l==='number')setv('load',l.toFixed(2));
+  }
   async function load(){
+    // 优先同源 chat/status.json（VM 每 120s 推送，GitHub Pages 直接可读）
     try{
-      var r=await fetch('/sections.json',{cache:'no-store'});
-      if(!r.ok)return;
-      var d=await r.json();
-      if(d.cpu!==undefined){setv('cpu',String(d.cpu)+'%');setbar('cpubar',d.cpu)}
-      if(d.mem!==undefined){setv('mem',String(d.mem)+'%');setbar('membar',d.mem)}
-      if(d.uptime!==undefined)setv('uptime',d.uptime);
-      if(d.visitors!==undefined)setv('visitors',d.visitors);
-      if(d.load!==undefined)setv('load',d.load);
+      var r=await fetch('chat/status.json?_='+Date.now(),{cache:'no-store'});
+      if(r.ok){var d=await r.json();if(d&&typeof d.cpu==='number'){applyStat(d);return}}
+    }catch(e){}
+    // 回退：VM 本机 /sysapi（nginx→8899），静态站 404 时走这里
+    try{
+      var r2=await fetch('/sysapi/status?_='+Date.now(),{cache:'no-store'});
+      if(r2.ok){var d2=await r2.json();if(d2&&typeof d2.cpu==='number'){
+        applyStat(d2);
+        try{fetch('/sysapi/visitors',{method:'POST'}).catch(function(){})}catch(e){}
+        return;
+      }}
     }catch(e){}
   }
   function tick(){var d=new Date();setv('clock',d.toTimeString().slice(0,8))}
