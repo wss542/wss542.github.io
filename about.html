@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh">
 <head>
 <meta charset="utf-8">
@@ -64,7 +64,7 @@
 
     var out = document.getElementById('out');
     var cmd = document.getElementById('cmd');
-    var history = []; var hidx = -1;
+    var hist = []; var hidx = -1;
 
     var BIO = '热爱折腾的音游玩家，在疯狂地搭建自己的小世界 喵～\n喜欢 Linux、音乐、和一切能折腾的东西。';
     var CONTACT = [
@@ -166,13 +166,13 @@
     cmd.addEventListener('keydown', function(e){
       if(e.key === 'Enter'){
         var v = cmd.value;
-        if(v.trim()){ history.push(v); hidx = history.length; }
+        if(v.trim()){ hist.push(v); hidx = hist.length; }
         cmd.value = '';
         run(v);
       } else if(e.key === 'ArrowUp'){
-        if(history.length){ hidx = Math.max(0, hidx-1); cmd.value = history[hidx] || ''; e.preventDefault(); }
+        if(hist.length){ hidx = Math.max(0, hidx-1); cmd.value = hist[hidx] || ''; e.preventDefault(); }
       } else if(e.key === 'ArrowDown'){
-        if(history.length){ hidx = Math.min(history.length, hidx+1); cmd.value = history[hidx] || ''; e.preventDefault(); }
+        if(hist.length){ hidx = Math.min(hist.length, hidx+1); cmd.value = hist[hidx] || ''; e.preventDefault(); }
       }
     });
     document.addEventListener('click', function(){ cmd.focus(); });
@@ -186,3 +186,4 @@
   </script>
 </body>
 </html>
+
